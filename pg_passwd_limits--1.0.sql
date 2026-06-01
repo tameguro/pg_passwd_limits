@@ -1,0 +1,3 @@
+-- pg_passwd_limits extension
+-- This extension uses shared_preload_libraries and does not require SQL objects.
+-- It is loaded automatically when listed in shared_preload_libraries.
