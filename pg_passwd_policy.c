@@ -1,6 +1,8 @@
 #include "postgres.h"
 #include "commands/user.h"
 #include "fmgr.h"
+#include "nodes/parsenodes.h"
+#include "tcop/utility.h"
 #include "utils/guc.h"
 
 #include <ctype.h>
@@ -14,8 +16,10 @@ static bool require_uppercase = false;
 static bool require_lowercase = false;
 static bool require_digits = false;
 static bool require_special = false;
+static bool require_password_for_login = false;
 
 static check_password_hook_type prev_check_password_hook = NULL;
+static ProcessUtility_hook_type prev_process_utility_hook = NULL;
 
 static void
 pg_passwd_policy_check(const char *username, const char *shadow_pass,
@@ -84,6 +88,48 @@ pg_passwd_policy_check(const char *username, const char *shadow_pass,
 				 errmsg("password must contain at least one special character")));
 }
 
+static void
+pg_passwd_policy_process_utility(PlannedStmt *pstmt,
+								  const char *queryString,
+								  bool readOnlyTree,
+								  ProcessUtilityContext context,
+								  ParamListInfo params,
+								  QueryEnvironment *queryEnv,
+								  DestReceiver *dest,
+								  QueryCompletion *qc)
+{
+	if (require_password_for_login && IsA(pstmt->utilityStmt, CreateRoleStmt))
+	{
+		CreateRoleStmt *stmt = (CreateRoleStmt *) pstmt->utilityStmt;
+		bool		has_login = (stmt->stmt_type == ROLESTMT_USER);
+		bool		has_password = false;
+		ListCell   *option;
+
+		foreach(option, stmt->options)
+		{
+			DefElem *defel = (DefElem *) lfirst(option);
+
+			if (strcmp(defel->defname, "canlogin") == 0 && defel->arg != NULL)
+				has_login = (intVal(defel->arg) != 0);
+			else if (strcmp(defel->defname, "password") == 0)
+				has_password = true;
+		}
+
+		if (has_login && !has_password)
+			ereport(ERROR,
+					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+					 errmsg("password is required for LOGIN role"),
+					 errdetail("Roles with LOGIN privilege must have an explicit PASSWORD specified.")));
+	}
+
+	if (prev_process_utility_hook)
+		prev_process_utility_hook(pstmt, queryString, readOnlyTree, context,
+								   params, queryEnv, dest, qc);
+	else
+		standard_ProcessUtility(pstmt, queryString, readOnlyTree, context,
+								 params, queryEnv, dest, qc);
+}
+
 void
 _PG_init(void)
 {
@@ -141,8 +187,27 @@ _PG_init(void)
 							 0,
 							 NULL, NULL, NULL);
 
+	DefineCustomBoolVariable("pg_passwd_policy.require_password_for_login",
+							 "Require password when creating a LOGIN role.",
+							 NULL,
+							 &require_password_for_login,
+							 false,
+							 PGC_SUSET,
+							 0,
+							 NULL, NULL, NULL);
+
 	MarkGUCPrefixReserved("pg_passwd_policy");
 
 	prev_check_password_hook = check_password_hook;
 	check_password_hook = pg_passwd_policy_check;
+
+	prev_process_utility_hook = ProcessUtility_hook;
+	ProcessUtility_hook = pg_passwd_policy_process_utility;
+}
+
+void
+_PG_fini(void)
+{
+	check_password_hook = prev_check_password_hook;
+	ProcessUtility_hook = prev_process_utility_hook;
 }

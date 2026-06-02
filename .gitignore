@@ -1,0 +1,8 @@
+.devcontainer/devcontainer.json
+CLAUDE.md
+PERSONAL.md
+
+# build artifacts
+*.o
+*.so
+*.bc

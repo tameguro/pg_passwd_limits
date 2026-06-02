@@ -6,6 +6,7 @@
 --   pg_passwd_policy.require_lowercase = on
 --   pg_passwd_policy.require_digits = on
 --   pg_passwd_policy.require_special = on
+--   (require_password_for_login is toggled via SET in the test itself)
 -- Verify GUC parameters are loaded
 SHOW pg_passwd_policy.min_length;
  pg_passwd_policy.min_length 
@@ -38,9 +39,15 @@ SHOW pg_passwd_policy.require_digits;
 (1 row)
 
 SHOW pg_passwd_policy.require_special;
- pg_passwd_policy.require_special 
+ pg_passwd_policy.require_special
 ----------------------------------
  on
+(1 row)
+
+SHOW pg_passwd_policy.require_password_for_login;
+ pg_passwd_policy.require_password_for_login
+---------------------------------------------
+ off
 (1 row)
 
 -- Too short (7 chars, need 8)
@@ -67,3 +74,33 @@ ERROR:  password must contain at least one special character
 CREATE ROLE ppl_test7 WITH PASSWORD 'Str0ng!Pass';
 -- Cleanup
 DROP ROLE ppl_test7;
+-- require_password_for_login tests
+SET pg_passwd_policy.require_password_for_login = on;
+SET
+-- NG: LOGIN with no password
+CREATE ROLE ppl_test_login_nopw LOGIN;
+ERROR:  password is required for LOGIN role
+DETAIL:  Roles with LOGIN privilege must have an explicit PASSWORD specified.
+-- OK: LOGIN with password
+CREATE ROLE ppl_test_login_pw LOGIN PASSWORD 'Str0ng!Pass';
+CREATE ROLE
+-- OK: LOGIN with PASSWORD NULL (explicit disable)
+CREATE ROLE ppl_test_login_null LOGIN PASSWORD NULL;
+CREATE ROLE
+-- OK: no LOGIN, no password
+CREATE ROLE ppl_test_nologin;
+CREATE ROLE
+-- OK when GUC is off
+SET pg_passwd_policy.require_password_for_login = off;
+SET
+CREATE ROLE ppl_test_login_off LOGIN;
+CREATE ROLE
+-- Cleanup
+DROP ROLE ppl_test_login_pw;
+DROP ROLE
+DROP ROLE ppl_test_login_null;
+DROP ROLE
+DROP ROLE ppl_test_nologin;
+DROP ROLE
+DROP ROLE ppl_test_login_off;
+DROP ROLE
