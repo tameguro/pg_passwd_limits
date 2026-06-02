@@ -1,19 +1,19 @@
--- pg_passwd_limits regression tests
--- Requires shared_preload_libraries = '$libdir/pg_passwd_limits' and all policies enabled:
---   pg_passwd_limits.min_length = 8
---   pg_passwd_limits.max_length = 128
---   pg_passwd_limits.require_uppercase = on
---   pg_passwd_limits.require_lowercase = on
---   pg_passwd_limits.require_digits = on
---   pg_passwd_limits.require_special = on
+-- pg_passwd_policy regression tests
+-- Requires shared_preload_libraries = '$libdir/pg_passwd_policy' and all policies enabled:
+--   pg_passwd_policy.min_length = 8
+--   pg_passwd_policy.max_length = 128
+--   pg_passwd_policy.require_uppercase = on
+--   pg_passwd_policy.require_lowercase = on
+--   pg_passwd_policy.require_digits = on
+--   pg_passwd_policy.require_special = on
 
 -- Verify GUC parameters are loaded
-SHOW pg_passwd_limits.min_length;
-SHOW pg_passwd_limits.max_length;
-SHOW pg_passwd_limits.require_uppercase;
-SHOW pg_passwd_limits.require_lowercase;
-SHOW pg_passwd_limits.require_digits;
-SHOW pg_passwd_limits.require_special;
+SHOW pg_passwd_policy.min_length;
+SHOW pg_passwd_policy.max_length;
+SHOW pg_passwd_policy.require_uppercase;
+SHOW pg_passwd_policy.require_lowercase;
+SHOW pg_passwd_policy.require_digits;
+SHOW pg_passwd_policy.require_special;
 
 -- Too short (7 chars, need 8)
 CREATE ROLE ppl_test1 WITH PASSWORD 'Abc!123';

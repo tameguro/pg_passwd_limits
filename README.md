@@ -1,4 +1,4 @@
-# pg_passwd_limits
+# pg_passwd_policy
 
 PostgreSQL のユーザーパスワードにポリシーを適用する拡張機能。  
 `CREATE ROLE` / `ALTER ROLE` 時に平文パスワードをバリデートし、ポリシーに違反した場合はエラーを返す。
@@ -20,15 +20,15 @@ sudo make install
 ### 1. `postgresql.conf` に追加
 
 ```conf
-shared_preload_libraries = '$libdir/pg_passwd_limits'
+shared_preload_libraries = '$libdir/pg_passwd_policy'
 
 # 以下は任意。設定しない項目はチェック無効（デフォルト）
-pg_passwd_limits.min_length     = 8
-pg_passwd_limits.max_length     = 128
-pg_passwd_limits.require_uppercase = on
-pg_passwd_limits.require_lowercase = on
-pg_passwd_limits.require_digits    = on
-pg_passwd_limits.require_special   = on
+pg_passwd_policy.min_length     = 8
+pg_passwd_policy.max_length     = 128
+pg_passwd_policy.require_uppercase = on
+pg_passwd_policy.require_lowercase = on
+pg_passwd_policy.require_digits    = on
+pg_passwd_policy.require_special   = on
 ```
 
 ### 2. PostgreSQL を再起動
@@ -51,12 +51,12 @@ pg_ctl reload -D /path/to/data
 
 | パラメータ | 型 | デフォルト | 説明 |
 |---|---|---|---|
-| `pg_passwd_limits.min_length` | integer | `0` | パスワードの最小文字数。`0` で無効 |
-| `pg_passwd_limits.max_length` | integer | `0` | パスワードの最大文字数。`0` で無効 |
-| `pg_passwd_limits.require_uppercase` | boolean | `off` | 英大文字（A-Z）を1文字以上必須にする |
-| `pg_passwd_limits.require_lowercase` | boolean | `off` | 英小文字（a-z）を1文字以上必須にする |
-| `pg_passwd_limits.require_digits` | boolean | `off` | 数字（0-9）を1文字以上必須にする |
-| `pg_passwd_limits.require_special` | boolean | `off` | 大文字・小文字・数字以外の文字を1文字以上必須にする |
+| `pg_passwd_policy.min_length` | integer | `0` | パスワードの最小文字数。`0` で無効 |
+| `pg_passwd_policy.max_length` | integer | `0` | パスワードの最大文字数。`0` で無効 |
+| `pg_passwd_policy.require_uppercase` | boolean | `off` | 英大文字（A-Z）を1文字以上必須にする |
+| `pg_passwd_policy.require_lowercase` | boolean | `off` | 英小文字（a-z）を1文字以上必須にする |
+| `pg_passwd_policy.require_digits` | boolean | `off` | 数字（0-9）を1文字以上必須にする |
+| `pg_passwd_policy.require_special` | boolean | `off` | 大文字・小文字・数字以外の文字を1文字以上必須にする |
 
 ## 動作例
 

@@ -18,7 +18,7 @@ static bool require_special = false;
 static check_password_hook_type prev_check_password_hook = NULL;
 
 static void
-pg_passwd_limits_check(const char *username, const char *shadow_pass,
+pg_passwd_policy_check(const char *username, const char *shadow_pass,
 					   PasswordType password_type, Datum validuntil_time,
 					   bool validuntil_null)
 {
@@ -87,7 +87,7 @@ pg_passwd_limits_check(const char *username, const char *shadow_pass,
 void
 _PG_init(void)
 {
-	DefineCustomIntVariable("pg_passwd_limits.min_length",
+	DefineCustomIntVariable("pg_passwd_policy.min_length",
 							"Minimum password length (0 = disabled).",
 							NULL,
 							&min_length,
@@ -96,7 +96,7 @@ _PG_init(void)
 							0,
 							NULL, NULL, NULL);
 
-	DefineCustomIntVariable("pg_passwd_limits.max_length",
+	DefineCustomIntVariable("pg_passwd_policy.max_length",
 							"Maximum password length (0 = disabled).",
 							NULL,
 							&max_length,
@@ -105,7 +105,7 @@ _PG_init(void)
 							0,
 							NULL, NULL, NULL);
 
-	DefineCustomBoolVariable("pg_passwd_limits.require_uppercase",
+	DefineCustomBoolVariable("pg_passwd_policy.require_uppercase",
 							 "Require at least one uppercase letter.",
 							 NULL,
 							 &require_uppercase,
@@ -114,7 +114,7 @@ _PG_init(void)
 							 0,
 							 NULL, NULL, NULL);
 
-	DefineCustomBoolVariable("pg_passwd_limits.require_lowercase",
+	DefineCustomBoolVariable("pg_passwd_policy.require_lowercase",
 							 "Require at least one lowercase letter.",
 							 NULL,
 							 &require_lowercase,
@@ -123,7 +123,7 @@ _PG_init(void)
 							 0,
 							 NULL, NULL, NULL);
 
-	DefineCustomBoolVariable("pg_passwd_limits.require_digits",
+	DefineCustomBoolVariable("pg_passwd_policy.require_digits",
 							 "Require at least one digit.",
 							 NULL,
 							 &require_digits,
@@ -132,7 +132,7 @@ _PG_init(void)
 							 0,
 							 NULL, NULL, NULL);
 
-	DefineCustomBoolVariable("pg_passwd_limits.require_special",
+	DefineCustomBoolVariable("pg_passwd_policy.require_special",
 							 "Require at least one special character.",
 							 NULL,
 							 &require_special,
@@ -141,8 +141,8 @@ _PG_init(void)
 							 0,
 							 NULL, NULL, NULL);
 
-	MarkGUCPrefixReserved("pg_passwd_limits");
+	MarkGUCPrefixReserved("pg_passwd_policy");
 
 	prev_check_password_hook = check_password_hook;
-	check_password_hook = pg_passwd_limits_check;
+	check_password_hook = pg_passwd_policy_check;
 }

@@ -1,5 +1,0 @@
-comment = 'pg_passwd_limits - password policy enforcement for PostgreSQL'
-default_version = '1.0'
-relocatable = false
-module_pathname = '$libdir/pg_passwd_limits'
-superuser = true
